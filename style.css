@@ -1,0 +1,660 @@
+/*
+ * style.css — Fractal Explorer Dark Theme
+ *
+ * Dark glassmorphism design with accent colors,
+ * custom range sliders, and smooth transitions.
+ */
+
+/* ─── Google Font Import ──────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ─── CSS Custom Properties ───────────────────────────────── */
+:root {
+    --bg-primary: #0a0a0f;
+    --bg-panel: rgba(12, 12, 22, 0.85);
+    --bg-panel-hover: rgba(20, 20, 35, 0.9);
+    --bg-input: rgba(25, 25, 45, 0.7);
+    --bg-input-focus: rgba(35, 35, 60, 0.8);
+
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --border-accent: rgba(120, 90, 255, 0.3);
+
+    --text-primary: #e8e6f0;
+    --text-secondary: #8a8697;
+    --text-muted: #5a5468;
+    --text-accent: #a78bfa;
+
+    --accent-primary: #7c5cfc;
+    --accent-hover: #9076ff;
+    --accent-glow: rgba(124, 92, 252, 0.25);
+    --accent-success: #34d399;
+    --accent-error: #f87171;
+    --accent-warning: #fbbf24;
+
+    --glass-blur: 16px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+
+    --shadow-panel: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 80px rgba(124, 92, 252, 0.05);
+    --shadow-btn: 0 2px 8px rgba(0, 0, 0, 0.3);
+
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
+    --transition-smooth: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Reset & Base ────────────────────────────────────────── */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Canvas ──────────────────────────────────────────────── */
+#fractal-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    z-index: 0;
+}
+
+/* ─── Control Panel ───────────────────────────────────────── */
+#control-panel {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 300px;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 100;
+
+    background: var(--bg-panel);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-panel);
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+#control-panel::-webkit-scrollbar {
+    width: 4px;
+}
+
+#control-panel::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#control-panel::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+/* Panel Header */
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    position: sticky;
+    top: 0;
+    background: var(--bg-panel);
+    backdrop-filter: blur(var(--glass-blur));
+    z-index: 1;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.panel-header h2 {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-accent);
+}
+
+.panel-body {
+    padding: 12px 16px 16px;
+}
+
+/* ─── Icon Button ─────────────────────────────────────────── */
+.icon-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+}
+
+.icon-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.icon-btn svg {
+    transition: transform var(--transition-normal);
+}
+
+/* ─── Control Groups ──────────────────────────────────────── */
+.control-group {
+    margin-bottom: 12px;
+}
+
+.control-group label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+}
+
+.val-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-accent);
+    font-weight: 400;
+}
+
+/* ─── Select Dropdown ─────────────────────────────────────── */
+select {
+    width: 100%;
+    padding: 8px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8697' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+
+select:hover {
+    border-color: var(--border-accent);
+    background-color: var(--bg-input-focus);
+}
+
+select:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+select option {
+    background: #1a1a2e;
+    color: var(--text-primary);
+}
+
+/* ─── Range Slider ────────────────────────────────────────── */
+input[type="range"] {
+    width: 100%;
+    height: 4px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+    transition: background var(--transition-fast);
+}
+
+input[type="range"]:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    box-shadow: 0 0 8px var(--accent-glow);
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    background: var(--accent-hover);
+    transform: scale(1.2);
+    box-shadow: 0 0 16px var(--accent-glow);
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+}
+
+/* ─── Toggle Buttons ──────────────────────────────────────── */
+.toggle-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+}
+
+.toggle-group.triple {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+.toggle-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.toggle-btn:hover {
+    background: var(--bg-input-focus);
+    color: var(--text-primary);
+    border-color: var(--border-accent);
+}
+
+.toggle-btn.active {
+    background: rgba(124, 92, 252, 0.15);
+    border-color: var(--accent-primary);
+    color: var(--text-accent);
+}
+
+/* ─── Action Buttons ──────────────────────────────────────── */
+.button-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 8px;
+    font-size: 11px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+}
+
+.action-btn:hover {
+    background: var(--bg-input-focus);
+    color: var(--text-primary);
+    border-color: var(--border-accent);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-btn);
+}
+
+.action-btn.accent {
+    background: rgba(124, 92, 252, 0.15);
+    border-color: var(--accent-primary);
+    color: var(--text-accent);
+}
+
+.action-btn.accent:hover {
+    background: rgba(124, 92, 252, 0.25);
+    color: #c4b5fd;
+}
+
+.action-btn.active {
+    background: rgba(124, 92, 252, 0.25);
+    border-color: var(--accent-primary);
+    color: var(--text-accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+}
+
+/* ─── Section Toggle ──────────────────────────────────────── */
+.section-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    transition: color var(--transition-fast);
+}
+
+.section-toggle:hover {
+    color: var(--text-accent);
+}
+
+.section-toggle svg {
+    transition: transform var(--transition-normal);
+}
+
+/* ─── Formula Editor ──────────────────────────────────────── */
+.formula-editor {
+    padding: 4px 0;
+}
+
+.formula-editor textarea {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: vertical;
+    min-height: 70px;
+    margin-bottom: 8px;
+    transition: all var(--transition-fast);
+}
+
+.formula-editor textarea:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+    background: var(--bg-input-focus);
+}
+
+.formula-editor textarea::placeholder {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.formula-editor input[type="text"] {
+    width: 100%;
+    padding: 8px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    margin-bottom: 8px;
+    transition: all var(--transition-fast);
+}
+
+.formula-editor input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.formula-editor input[type="text"]::placeholder {
+    color: var(--text-muted);
+}
+
+.editor-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.formula-status {
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 4px 0;
+    min-height: 20px;
+    transition: color var(--transition-fast);
+}
+
+.formula-status.success {
+    color: var(--accent-success);
+}
+
+.formula-status.error {
+    color: var(--accent-error);
+}
+
+.formula-status.info {
+    color: var(--text-secondary);
+}
+
+/* ─── Preset Gallery ──────────────────────────────────────── */
+.preset-gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-bottom: 10px;
+    animation: fadeIn 200ms ease;
+}
+
+.preset-item {
+    padding: 8px 10px;
+    font-size: 11px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-align: left;
+}
+
+.preset-item:hover {
+    background: rgba(124, 92, 252, 0.1);
+    border-color: var(--border-accent);
+    color: var(--text-accent);
+    transform: translateY(-1px);
+}
+
+/* ─── Info Bar ────────────────────────────────────────────── */
+#info-bar {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    z-index: 100;
+
+    background: var(--bg-panel);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.info-label {
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.info-item span:last-child {
+    color: var(--text-accent);
+    font-weight: 500;
+}
+
+/* GPU/CPU Badge */
+.gpu-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.gpu-badge.gpu-on {
+    background: rgba(52, 211, 153, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
+.gpu-badge.gpu-off {
+    background: rgba(251, 191, 36, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.info-divider {
+    color: var(--border-subtle);
+    user-select: none;
+}
+
+/* ─── Loading Overlay ─────────────────────────────────────── */
+#loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1000;
+    background: var(--bg-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    transition: opacity 600ms ease;
+}
+
+#loading-overlay.fade-out {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.loading-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-accent);
+    letter-spacing: 2px;
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(255, 255, 255, 0.06);
+    border-top-color: var(--accent-primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.loading-text {
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+}
+
+/* ─── Animations ──────────────────────────────────────────── */
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 8px var(--accent-glow); }
+    50% { box-shadow: 0 0 20px var(--accent-glow); }
+}
+
+/* ─── Responsive ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+    #control-panel {
+        width: 260px;
+        top: 8px;
+        right: 8px;
+        max-height: calc(100vh - 60px);
+    }
+
+    #info-bar {
+        bottom: 8px;
+        left: 8px;
+        right: 8px;
+        font-size: 10px;
+        padding: 8px 12px;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .button-row {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    #control-panel {
+        width: calc(100vw - 16px);
+        right: 8px;
+        max-height: 50vh;
+    }
+}
+
+/* ─── Selection & Focus ───────────────────────────────────── */
+::selection {
+    background: rgba(124, 92, 252, 0.3);
+    color: var(--text-primary);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive fractal explorer — render Mandelbrot, Julia, Burning Ship, Phoenix and custom fractals in real-time with smooth animations and deep zoom.">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>Fractal Lab — Interactive Fractal Explorer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌀</text></svg>">
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="loading-title">FRACTAL LAB</div>
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Initializing rendering engine…</div>
+    </div>
+
+    <!-- Fractal Canvas -->
+    <canvas id="fractal-canvas"></canvas>
+
+    <!-- Modules loaded via ES modules -->
+    <script type="module">
+        import { FractalEngine } from './fractalEngine.js';
+        import { UIControls } from './uiControls.js';
+        import { initParser } from './formulaParser.js';
+
+        async function main() {
+            // Initialize the formula parser (loads complex math bindings)
+            await initParser();
+
+            // Create the rendering engine
+            const canvas = document.getElementById('fractal-canvas');
+            const engine = new FractalEngine(canvas);
+
+            // Create the UI controls
+            const ui = new UIControls(engine);
+
+            // Initial render
+            engine.render();
+
+            // Start the animation loop
+            engine.start();
+
+            // Remove loading overlay with fade animation
+            const overlay = document.getElementById('loading-overlay');
+            overlay.classList.add('fade-out');
+            setTimeout(() => overlay.remove(), 600);
+        }
+
+        main().catch(err => {
+            console.error('Failed to initialize Fractal Lab:', err);
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) {
+                overlay.querySelector('.loading-text').textContent = 'Error: ' + err.message;
+                overlay.querySelector('.loading-spinner').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
